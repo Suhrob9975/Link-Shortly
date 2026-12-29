@@ -5,6 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import uz.pdp.linkshortly.repository.UrlMappingRepository;
 
+import uz.pdp.linkshortly.service.UrlValidator;
 import java.net.URI;
 
 /**
@@ -20,10 +21,14 @@ public class RedirectController {
 @GetMapping("/r/{shortCode}")
     public ResponseEntity<?> redirectToOriginal(@PathVariable String shortCode) {
         return repository.findByShortCode(shortCode)
-                .map(urlMapping -> ResponseEntity
-                        .status(302)
-                        .location(URI.create(urlMapping.getOriginalUrl()))
-                        .build())
+                .<ResponseEntity<?>>map(urlMapping -> {
+                    try {
+                        URI destination = UrlValidator.parse(urlMapping.getOriginalUrl());
+                        return ResponseEntity.status(302).location(destination).build();
+                    } catch (IllegalArgumentException e) {
+                        return ResponseEntity.badRequest().build();
+                    }
+                })
                 .orElse(ResponseEntity.notFound().build());
     }
 }
