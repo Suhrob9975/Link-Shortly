@@ -1,47 +1,63 @@
 # Link Shortly
 
-Link Shortly — bu qisqa va oson esda qoladigan havolalar (URL) yaratish uchun mo‘ljallangan dastur.
+A Java Spring Boot application for shortening URLs and redirecting visitors to the original address.
 
-## Xususiyatlari
+## Stack
 
-- Uzun havolalarni qisqartirish
-- Qisqa va tushunarli linklar olish
-- Oddiy va qulay interfeys
+Java 17 · Spring Boot 3.5.3 · Maven · Spring Data JPA · PostgreSQL
 
-## O‘rnatish
+## Getting started
 
-1. Loyihani klonlash:
-   ```bash
-   git clone https://github.com/Suhrob9975/link-shortly.git
-   ```
-2. Loyihaga o‘ting va kerakli kutubxonalarni o‘rnating:
-   ```bash
-   cd link-shortly
-   # Java uchun:
-   ./gradlew build
-   ```
-3. Dastur(ni) ishga tushiring:
-   ```bash
-   # Java uchun:
-   ./gradlew bootRun
-   # yoki:
-   java -jar build/libs/link-shortly.jar
-   ```
+Install Java 17, Git and PostgreSQL, then clone the repository:
 
-## Foydalanish
+```bash
+git clone https://github.com/Suhrob9975/Link-Shortly.git
+cd Link-Shortly
+```
 
-1. Brauzeringizda `http://localhost:8080` manziliga o‘ting.
-2. Uzun havolani kiriting va “Qisqartirish” tugmasini bosing.
-3. Sizga qisqa havola taqdim etiladi.
+Create a local PostgreSQL database and supply its connection details through environment variables (use your own credentials).
 
-## Hissa qo‘shish
+PowerShell:
 
-Taklif va o‘zgartirishlar uchun Pull requestlarni kutib qolamiz!
+```powershell
+$env:SPRING_DATASOURCE_URL="jdbc:postgresql://localhost:5432/linkshortly"
+$env:SPRING_DATASOURCE_USERNAME="your_local_user"
+$env:SPRING_DATASOURCE_PASSWORD="your_local_password"
+.\mvnw.cmd spring-boot:run
+```
 
-## Muallif
+Linux/macOS:
 
-- [Suhrob9975](https://github.com/Suhrob9975)
+```bash
+export SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/linkshortly
+export SPRING_DATASOURCE_USERNAME=your_local_user
+export SPRING_DATASOURCE_PASSWORD=your_local_password
+./mvnw spring-boot:run
+```
 
----
+Open http://localhost:8080. The returned short URL uses the server's local IP address; it may not be accessible outside your local network.
 
-Agar texnologiyalar, demo link yoki rasm/gif bo‘lsa, ular uchun ham joy qoldirdim. Qo‘shimcha ma’lumot bersangiz — README’ni yanada mukammal va shaxsiylashtirib beraman!
+## API
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| POST | `/api/shorten` | Create a short URL from a JSON body with a `url` field |
+| GET | `/r/{shortCode}` | Redirect to the original URL (302), or return 404 for an unknown code |
+
+Example request:
+
+```json
+{"url":"https://example.com"}
+```
+
+## Build
+
+Use the Maven wrapper: `./mvnw clean package` (Windows: `mvnw.cmd clean package`). A reachable PostgreSQL database may be required for integration tests.
+
+## Development notes
+
+This is a development project, not a production-ready public redirect service. Before public deployment, configure a public base URL, validate redirect destinations, add abuse controls, protect database credentials and review generated build artifacts.
+
+## Contributing
+
+Issues and pull requests are welcome. Describe the change and how you verified it.
