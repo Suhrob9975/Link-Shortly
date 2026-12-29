@@ -50,6 +50,8 @@ Example request:
 {"url":"https://example.com"}
 ```
 
+Only absolute HTTP or HTTPS URLs with a valid host, no embedded credentials, and at most 255 characters are accepted. Invalid inputs return HTTP 400, including previously stored invalid destinations.
+
 ## Build
 
 Use the Maven wrapper: `./mvnw clean package` (Windows: `mvnw.cmd clean package`). A reachable PostgreSQL database may be required for integration tests.

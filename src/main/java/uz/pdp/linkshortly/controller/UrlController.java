@@ -4,6 +4,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import uz.pdp.linkshortly.entity.UrlMapping;
 import uz.pdp.linkshortly.service.UrlService;
+import uz.pdp.linkshortly.service.UrlValidator;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.net.InetAddress;
 import java.util.Map;
@@ -17,9 +20,11 @@ public class UrlController {
 
     @PostMapping("/shorten")
     public String shorten(@RequestBody Map<String, String> body) throws Exception {
-        String url = body.get("url");
-        if (url == null || url.trim().isEmpty()) {
-            return "URL bo‘sh bo‘lishi mumkin emas!";
+        String url;
+        try {
+            url = UrlValidator.parse(body.get("url")).toString();
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid HTTP(S) URL");
         }
         UrlMapping mapping = urlService.createShortUrl(url);
 
